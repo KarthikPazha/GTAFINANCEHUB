@@ -1,0 +1,25 @@
+# General
+.DS_Store
+node_modules/
+.vscode/
+.env*
+
+# Java / Maven
+**/target/
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+
+# Logs
+logs/
+*.log
+
+# IDEs
+*.iml
+.idea/
+.classpath
+.project
+.settings/
+
+# Docker
+**/docker/*.log
