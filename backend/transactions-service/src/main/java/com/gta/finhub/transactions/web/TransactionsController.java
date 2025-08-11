@@ -1,9 +1,10 @@
 package com.gta.finhub.transactions.web;
 
+import com.gta.finhub.transactions.domain.Transaction;
+import com.gta.finhub.transactions.repository.TransactionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -11,24 +12,22 @@ import java.util.Map;
 @RequestMapping("/transactions")
 public class TransactionsController {
 
+    @Autowired
+    private TransactionRepository transactionRepository;
+
     @GetMapping
-    public List<Map<String, Object>> list() {
-        return List.of(
-                Map.of("id", 1, "accountId", 1, "date", LocalDate.now().minusDays(1).toString(), "amount",
-                        new BigDecimal("-12.34"), "description", "Coffee"),
-                Map.of("id", 2, "accountId", 1, "date", LocalDate.now().minusDays(2).toString(), "amount",
-                        new BigDecimal("500.00"), "description", "Salary"));
+    public List<Transaction> list() {
+        return transactionRepository.findTop5ByOrderByDateDesc();
     }
 
     @GetMapping("/account/{accountId}")
-    public List<Map<String, Object>> byAccount(@PathVariable int accountId) {
-        return List.of(
-                Map.of("id", 1, "accountId", accountId, "date", LocalDate.now().minusDays(1).toString(), "amount",
-                        new BigDecimal("-12.34"), "description", "Coffee"));
+    public List<Transaction> byAccount(@PathVariable("accountId") Long accountId) {
+        return transactionRepository.findByAccountId(accountId);
     }
 
     @PostMapping("/transfer")
     public Map<String, Object> transfer(@RequestBody Map<String, Object> body) {
+        // This would implement actual transfer logic in production
         return Map.of("status", "SUCCESS", "transfer", body);
     }
 

@@ -1,10 +1,12 @@
 package com.gta.finhub.loans.web;
 
+import com.gta.finhub.loans.domain.Loan;
+import com.gta.finhub.loans.repository.LoanRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -12,11 +14,12 @@ import java.util.Map;
 @RequestMapping("/loans")
 public class LoansController {
 
+    @Autowired
+    private LoanRepository loanRepository;
+
     @GetMapping
-    public List<Map<String, Object>> list() {
-        return List.of(
-                Map.of("id", 1, "type", "HOME", "balance", new BigDecimal("250000.00"), "rate", 6.49),
-                Map.of("id", 2, "type", "AUTO", "balance", new BigDecimal("12000.00"), "rate", 5.25));
+    public List<Loan> list() {
+        return loanRepository.findAll();
     }
 
     @GetMapping("/health")
