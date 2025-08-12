@@ -11,4 +11,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findByAccountId(Long accountId);
 
     List<Transaction> findTop5ByOrderByDateDesc();
+
+    List<Transaction> findTop10ByOrderByDateDesc();
 }

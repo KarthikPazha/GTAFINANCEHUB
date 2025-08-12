@@ -1,0 +1,212 @@
+# GTA Finance Hub - Professional Azure DevOps Pipeline
+# This pipeline provides enterprise-grade CI/CD for competition deployment
+
+trigger:
+  branches:
+    include:
+    - main
+    - develop
+  paths:
+    include:
+    - backend-api/*
+    - frontend/gta-banking-portal/*
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  # Backend Configuration
+  backendPath: 'backend-api'
+  backendAppName: 'gta-finance-backend'
+  
+  # Frontend Configuration  
+  frontendPath: 'frontend/gta-banking-portal'
+  frontendAppName: 'gta-finance-frontend'
+  
+  # Node.js version
+  nodeVersion: '18.x'
+
+stages:
+# =================================================
+# BUILD STAGE - Prepare both applications
+# =================================================
+- stage: Build
+  displayName: 'Build Applications'
+  jobs:
+  
+  # Build Backend
+  - job: BuildBackend
+    displayName: 'Build Backend API'
+    steps:
+    - task: NodeTool@0
+      displayName: 'Setup Node.js'
+      inputs:
+        versionSpec: '$(nodeVersion)'
+        
+    - task: Cache@2
+      displayName: 'Cache npm packages'
+      inputs:
+        key: 'npm | "$(Agent.OS)" | $(backendPath)/package-lock.json'
+        restoreKeys: |
+          npm | "$(Agent.OS)"
+        path: $(backendPath)/node_modules
+        
+    - script: |
+        cd $(backendPath)
+        npm ci --production
+        npm run test --if-present
+      displayName: 'Install dependencies and run tests'
+      
+    - task: ArchiveFiles@2
+      displayName: 'Archive backend files'
+      inputs:
+        rootFolderOrFile: '$(backendPath)'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/backend-$(Build.BuildId).zip'
+        replaceExistingArchive: true
+        
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publish backend artifact'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)/backend-$(Build.BuildId).zip'
+        artifactName: 'backend'
+
+  # Build Frontend
+  - job: BuildFrontend
+    displayName: 'Build Frontend App'
+    steps:
+    - task: NodeTool@0
+      displayName: 'Setup Node.js'
+      inputs:
+        versionSpec: '$(nodeVersion)'
+        
+    - task: Cache@2
+      displayName: 'Cache npm packages'
+      inputs:
+        key: 'npm | "$(Agent.OS)" | $(frontendPath)/package-lock.json'
+        restoreKeys: |
+          npm | "$(Agent.OS)"
+        path: $(frontendPath)/node_modules
+        
+    - script: |
+        cd $(frontendPath)
+        npm ci
+        npm run build
+        ls -la dist/
+      displayName: 'Install dependencies and build'
+      
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publish frontend artifact'
+      inputs:
+        targetPath: '$(frontendPath)/dist'
+        artifactName: 'frontend'
+
+# =================================================
+# DEPLOY TO PRODUCTION STAGE
+# =================================================
+- stage: DeployProduction
+  displayName: 'Deploy to Production'
+  dependsOn: Build
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  
+  jobs:
+  # Deploy Backend to Production
+  - deployment: DeployBackendProduction
+    displayName: 'Deploy Backend to Production'
+    environment: 'production'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            displayName: 'Deploy Backend to Production App Service'
+            inputs:
+              azureSubscription: 'Azure-ServiceConnection'
+              appType: 'webAppLinux'
+              appName: '$(backendAppName)'
+              package: '$(Pipeline.Workspace)/backend/backend-$(Build.BuildId).zip'
+              runtimeStack: 'NODE|18-lts'
+              startUpCommand: 'npm start'
+              
+          - task: AzureAppServiceSettings@1
+            displayName: 'Configure Production Environment Variables'
+            inputs:
+              azureSubscription: 'Azure-ServiceConnection'
+              appName: '$(backendAppName)'
+              resourceGroupName: 'gta-finance-rg'
+              appSettings: |
+                [
+                  {
+                    "name": "JWT_SECRET",
+                    "value": "$(JWT_SECRET_PRODUCTION)",
+                    "slotSetting": false
+                  },
+                  {
+                    "name": "NODE_ENV", 
+                    "value": "production",
+                    "slotSetting": false
+                  },
+                  {
+                    "name": "WEBSITE_NODE_DEFAULT_VERSION",
+                    "value": "18-lts",
+                    "slotSetting": false
+                  }
+                ]
+              
+  # Deploy Frontend to Production  
+  - deployment: DeployFrontendProduction
+    displayName: 'Deploy Frontend to Production'
+    environment: 'production'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureStaticWebApp@0
+            displayName: 'Deploy Frontend to Production Static Web App'
+            inputs:
+              app_location: '$(Pipeline.Workspace)/frontend'
+              azure_static_web_apps_api_token: '$(AZURE_STATIC_WEB_APPS_API_TOKEN_PRODUCTION)'
+
+# =================================================
+# POST-DEPLOYMENT VERIFICATION
+# =================================================  
+- stage: PostDeploymentTests
+  displayName: 'Post-Deployment Verification'
+  dependsOn: DeployProduction
+  condition: succeeded()
+  
+  jobs:
+  - job: VerifyProduction
+    displayName: 'Verify Production Deployment'
+    steps:
+    - script: |
+        echo "🎯 Testing Production Deployment"
+        
+        # Test backend
+        curl -f https://$(backendAppName).azurewebsites.net/api/health
+        echo "✅ Backend health check passed"
+        
+        # Test frontend  
+        curl -f https://$(frontendAppName).azurestaticapps.net
+        echo "✅ Frontend accessibility check passed"
+        
+        # Test authentication flow
+        response=$(curl -s -X POST https://$(backendAppName).azurewebsites.net/api/auth/login \
+          -H "Content-Type: application/json" \
+          -d '{"username":"admin","password":"admin123"}')
+          
+        if echo "$response" | grep -q "token"; then
+          echo "✅ Production authentication test passed"
+        else
+          echo "❌ Production authentication test failed"
+          exit 1
+        fi
+        
+        echo ""
+        echo "🎉 DEPLOYMENT SUCCESSFUL!"
+        echo "Frontend: https://$(frontendAppName).azurestaticapps.net"
+        echo "Backend:  https://$(backendAppName).azurewebsites.net"
+        echo "Health:   https://$(backendAppName).azurewebsites.net/api/health"
+        
+      displayName: 'Verify production deployment'

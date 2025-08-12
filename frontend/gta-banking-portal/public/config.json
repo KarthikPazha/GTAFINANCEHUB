@@ -1,0 +1,12 @@
+{
+  "apiBase": "/api",
+  "environment": "development",
+  "features": {
+    "realTimeData": true,
+    "mockFallback": true
+  },
+  "production": {
+    "apiBase": "https://gta-finance-backend.azurewebsites.net/api",
+    "environment": "production"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "apiBase": "https://gta-finance-backend.azurewebsites.net/api",
+  "environment": "production",
+  "features": {
+    "realTimeData": true,
+    "mockFallback": false
+  },
+  "security": {
+    "enforceHttps": true,
+    "tokenExpiry": "24h"
+  },
+  "monitoring": {
+    "enabled": true,
+    "logLevel": "info"
+  }
+}

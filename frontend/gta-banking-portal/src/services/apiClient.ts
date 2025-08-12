@@ -1,8 +1,11 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE || 'http://localhost:8080/api';
-console.log('API Client: Base URL configured as:', baseURL);
-console.log('API Client: Environment VITE_API_BASE:', import.meta.env.VITE_API_BASE);
+// Determine base URL preference order:
+// 1. Runtime config (window.__APP_CONFIG__)
+// 2. Build-time env (VITE_API_BASE)
+// 3. Fallback relative '/api'
+const runtimeBase = (window as any).__APP_CONFIG__?.apiBase;
+const baseURL = runtimeBase || import.meta.env.VITE_API_BASE || '/api';
 
 const api = axios.create({
   baseURL,
@@ -10,24 +13,17 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  console.log('API Client: Making request to:', `${config.baseURL || baseURL}${config.url || ''}`);
   const token = localStorage.getItem('auth_token');
   if (token) {
     config.headers = config.headers || {};
-    config.headers['Authorization'] = `Bearer ${token}`;
+    (config.headers as any)['Authorization'] = `Bearer ${token}`;
   }
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => {
-    console.log('API Client: Response received:', response.status, response.data);
-    return response;
-  },
-  (error) => {
-    console.error('API Client: Request failed:', error.response?.status, error.response?.data);
-    return Promise.reject(error);
-  }
+  (response) => response,
+  (error) => Promise.reject(error)
 );
 
 export default api;

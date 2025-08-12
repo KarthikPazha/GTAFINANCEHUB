@@ -2,17 +2,31 @@
 .DS_Store
 node_modules/
 .vscode/
-.env*
 
-# Java / Maven
-**/target/
-**/.mvn/
-**/mvnw
-**/mvnw.cmd
+# Environment Variables - NEVER COMMIT THESE!
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+
+# Secrets and Keys
+secrets/
+*.key
+*.pem
 
 # Logs
 logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
 
 # IDEs
 *.iml
@@ -21,5 +35,13 @@ logs/
 .project
 .settings/
 
+# Build outputs
+dist/
+build/
+coverage/
+
 # Docker
 **/docker/*.log
+
+# Azure
+.azure/

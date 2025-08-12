@@ -1,0 +1,5 @@
+com/gta/finhub/loans/repository/LoanRepository.class
+com/gta/finhub/loans/domain/Loan.class
+com/gta/finhub/loans/SecurityConfig.class
+com/gta/finhub/loans/web/LoansController.class
+com/gta/finhub/loans/LoansServiceApplication.class

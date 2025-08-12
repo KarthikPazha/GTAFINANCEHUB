@@ -1,0 +1,10 @@
+const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:5182'], credentials: true }));
+app.use(express.json());
+app.post('/api/auth/login', (req, res) => { res.json({ token: 'mock', user: { username: 'admin' } }); });
+app.get('/api/accounts', (req, res) => { res.json({ accounts: [{ id: 1, name: 'Checking', balance: 15420.50 }] }); });
+app.get('/api/transactions', (req, res) => { res.json({ transactions: [{ id: 1, description: 'Test', amount: -100 }] }); });
+app.get('/api/loans', (req, res) => { res.json({ loans: [{ id: 1, type: 'Mortgage', currentBalance: 285000 }] }); });
+app.listen(3001, () => console.log('Server running on port 3001'));

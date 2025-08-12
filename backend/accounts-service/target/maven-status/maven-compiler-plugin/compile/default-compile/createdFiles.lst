@@ -1,0 +1,7 @@
+com/gta/finhub/accounts/domain/Account.class
+com/gta/finhub/accounts/config/JwtAuthenticationFilter.class
+com/gta/finhub/accounts/AccountsServiceApplication.class
+com/gta/finhub/accounts/web/DashboardController.class
+com/gta/finhub/accounts/SecurityConfig.class
+com/gta/finhub/accounts/repo/AccountRepository.class
+com/gta/finhub/accounts/web/AccountsController.class

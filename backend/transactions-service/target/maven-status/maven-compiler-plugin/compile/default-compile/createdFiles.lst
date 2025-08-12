@@ -1,0 +1,5 @@
+com/gta/finhub/transactions/domain/Transaction.class
+com/gta/finhub/transactions/web/TransactionsController.class
+com/gta/finhub/transactions/repository/TransactionRepository.class
+com/gta/finhub/transactions/TransactionsServiceApplication.class
+com/gta/finhub/transactions/SecurityConfig.class

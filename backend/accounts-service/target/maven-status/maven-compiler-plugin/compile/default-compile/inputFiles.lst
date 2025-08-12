@@ -1,0 +1,6 @@
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/SecurityConfig.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/AccountsServiceApplication.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/config/JwtAuthenticationFilter.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/repo/AccountRepository.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/web/AccountsController.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/accounts-service/src/main/java/com/gta/finhub/accounts/domain/Account.java
