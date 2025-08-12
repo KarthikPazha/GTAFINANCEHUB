@@ -1,3 +1,8 @@
 com/gta/finhub/auth/web/AuthController.class
+com/gta/auth/service/AuthService.class
+com/gta/auth/model/LoginRequest.class
+com/gta/auth/AuthServiceApplication.class
+com/gta/auth/model/LoginResponse.class
 com/gta/finhub/auth/AuthServiceApplication.class
+com/gta/auth/controller/AuthController.class
 com/gta/finhub/auth/SecurityConfig.class

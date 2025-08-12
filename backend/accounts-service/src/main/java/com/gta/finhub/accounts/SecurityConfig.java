@@ -17,7 +17,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll())
-                .headers(headers -> headers.frameOptions().sameOrigin()); // For H2 console
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())); // For H2 console
         return http.build();
     }
 }

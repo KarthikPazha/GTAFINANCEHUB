@@ -1,5 +1,8 @@
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/auth/service/AuthService.java
 /Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/finhub/auth/AuthServiceApplication.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/auth/model/LoginResponse.java
 /Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/auth/AuthServiceApplication.java
+/Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/auth/model/LoginRequest.java
 /Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/auth/controller/AuthController.java
 /Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/finhub/auth/SecurityConfig.java
 /Users/karthikpazhanivelu/GTAFinanceHub/backend/auth-service/src/main/java/com/gta/finhub/auth/web/AuthController.java

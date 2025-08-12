@@ -1,2 +1,3 @@
 com/gta/finhub/gateway/SecurityConfig.class
+com/gta/apigateway/ApiGatewayApplication.class
 com/gta/finhub/gateway/GatewayApplication.class
